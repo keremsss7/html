@@ -1,0 +1,77 @@
+<link rel="stylesheet" href="style.css">
+
+<form id="fikirForm">
+    <label for="fikir">Fikrinizi yazın:</label>
+
+    <textarea
+        id="fikir"
+        name="fikir"
+        placeholder="Fikrinizi buraya yazın..."
+        required
+    ></textarea>
+
+    <button type="submit">Gönder</button>
+</form>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-app.js";
+    import {
+        getFirestore,
+        collection,
+        addDoc,
+        serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyBUw_p59FOIvkbw08K85VA6-cbGR5b1ivo",
+        authDomain: "keremfikir-dbdff.firebaseapp.com",
+        projectId: "keremfikir-dbdff",
+        storageBucket: "keremfikir-dbdff.firebasestorage.app",
+        messagingSenderId: "603431282397",
+        appId: "1:603431282397:web:c5f11e0626439f95351d34"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const form = document.getElementById("fikirForm");
+
+    form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        const fikir = document.getElementById("fikir").value.trim();
+
+        if (!fikir) {
+            alert("Lütfen bir fikir yazın.");
+            return;
+        }
+
+        try {
+            await addDoc(collection(db, "fikirler"), {
+                fikir: fikir,
+                tarih: serverTimestamp()
+            });
+
+            alert("Fikriniz başarıyla gönderildi! 🚀");
+            form.reset();
+
+        } catch (error) {
+            console.error("Hata:", error);
+            alert("Fikir gönderilirken bir hata oluştu.");
+        }
+    });
+</script>
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <a href="index.html" class="anasayfa">Ana Sayfa</a>
+</body>
+</html>

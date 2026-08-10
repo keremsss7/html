@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Paneli</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #111;
+            color: white;
+            padding: 30px;
+        }
+
+        h1 {
+            margin-bottom: 25px;
+        }
+
+        .fikir {
+            background: #1d1d1d;
+            border: 1px solid #333;
+            border-radius: 10px;
+            padding: 18px;
+            margin-bottom: 15px;
+        }
+
+        .fikir p {
+            font-size: 17px;
+            margin: 0 0 10px;
+        }
+
+        .tarih {
+            color: #888;
+            font-size: 13px;
+        }
+
+        #durum {
+            color: #aaa;
+        }
+    </style>
+</head>
+
+<body>
+
+    <a href="index.html">AnaSayfa</a>
+
+    <h1>🛠️ Admin Paneli</h1>
+
+    <p id="durum">Fikirler yükleniyor...</p>
+
+    <div id="fikirler"></div>
+
+    <script type="module">
+
+        import { initializeApp }
+            from "https://www.gstatic.com/firebasejs/12.1.0/firebase-app.js";
+
+        import {
+            getFirestore,
+            collection,
+            getDocs,
+            query,
+            orderBy
+        } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js";
+
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBUw_p59FOIvkbw08K85VA6-cbGR5b1ivo",
+            authDomain: "keremfikir-dbdff.firebaseapp.com",
+            projectId: "keremfikir-dbdff",
+            storageBucket: "keremfikir-dbdff.firebasestorage.app",
+            messagingSenderId: "603431282397",
+            appId: "1:603431282397:web:c5f11e0626439f95351d34"
+        };
+
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+
+        const fikirlerDiv = document.getElementById("fikirler");
+        const durum = document.getElementById("durum");
+
+
+        async function fikirleriGetir() {
+
+            try {
+
+                const q = query(
+                    collection(db, "fikirler"),
+                    orderBy("tarih", "desc")
+                );
+
+                const snapshot = await getDocs(q);
+
+                durum.textContent =
+                    `${snapshot.size} fikir bulundu.`;
+
+                if (snapshot.empty) {
+                    fikirlerDiv.innerHTML =
+                        "<p>Henüz hiç fikir gönderilmemiş.</p>";
+                    return;
+                }
+
+
+                snapshot.forEach((doc) => {
+
+                    const data = doc.data();
+
+                    const kutu =
+                        document.createElement("div");
+
+                    kutu.className = "fikir";
+
+                    const metin =
+                        document.createElement("p");
+
+                    metin.textContent =
+                        data.fikir || "Fikir bulunamadı.";
+
+                    const tarih =
+                        document.createElement("div");
+
+                    tarih.className = "tarih";
+
+                    if (data.tarih) {
+                        tarih.textContent =
+                            data.tarih.toDate().toLocaleString("tr-TR");
+                    } else {
+                        tarih.textContent =
+                            "Tarih bilinmiyor";
+                    }
+
+                    kutu.appendChild(metin);
+                    kutu.appendChild(tarih);
+
+                    fikirlerDiv.appendChild(kutu);
+                });
+
+            } catch (error) {
+
+                console.error(error);
+
+                durum.textContent =
+                    "Fikirler yüklenirken hata oluştu.";
+            }
+        }
+
+
+        fikirleriGetir();
+
+    </script>
+
+</body>
+</html>
